@@ -1,0 +1,1 @@
+This is my final assignment for Intro to Gender. This is definitely a prototype for the actual game given the stock photos used and making it with html/css/js with no game engine since learning a whole new game engine would've taken a long time. I already know html/css/js well enough so I used it to create this prototype.
