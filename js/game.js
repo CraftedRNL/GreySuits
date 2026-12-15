@@ -298,7 +298,7 @@ function renderShop() {
 }
 
 function returnToMenu() {
-    location.href = "menu.html";
+    location.href = "index.html";
 }
 
 loadState();
