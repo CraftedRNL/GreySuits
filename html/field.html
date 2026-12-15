@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Company - Field</title>
+    <link rel="icon" type="image/webp" href="../img/suit.png">
+    <link rel="stylesheet" href="../css/field.css?v=4">
+  </head>
+  <body>
+
+    <main class="field-scene">
+      <img src="../img/doorBackground.jpg" class="field-backdrop" alt="">
+      <img src="../img/greySuitGuy.png" class="guy" alt="Grey standing in the doorway">
+      <section class="dialogue" aria-label="Conversation with Grey">
+        <div class="dialogue-text">
+          <p>Name's Grey. I work for the Company.</p>
+          <p>They're hiring at the plant. Pay's steady, if you keep pace.</p>
+          <p>Scan the orders. Keep the line moving. Interested?</p>
+        </div>
+        <button class="continue-button" id="continue-button" type="button" onclick="showJobChoices()">Respond</button>
+        <div class="choices" id="job-choices" hidden>
+          <button class="choice" type="button" onclick="acceptJob()">Take the job</button>
+          <button class="choice" type="button" onclick="declineJob()">Turn it down</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="../js/game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Company - Work</title>
+    <link rel="icon" type="image/webp" href="../img/suit.png">
+    <link rel="stylesheet" href="../css/style.css?v=9">
+  </head>
+  <body>
+    <main class="story-scene">
+      <img src="../img/factoryInside.jpeg" class="story-backdrop" alt="Inside the Company's factory">
+      <section class="story-panel work-panel" id="work-minigame" aria-live="polite">
+        <p class="screen-note" id="work-kicker">PACKAGE 1 OF 3</p>
+        <h1 id="work-title">Scan the shipment</h1>
+        <p id="work-description">Two rushes earn a quota bonus. Every order you hold puts the deadline at risk.</p>
+        <div class="work-package" id="work-package">
+          <strong id="work-item"></strong>
+          <span id="work-supplier"></span>
+          <p id="work-detail"></p>
+        </div>
+        <p class="work-feedback" id="work-feedback" role="status" hidden></p>
+        <div class="work-stats" aria-label="Shift totals">
+          <span id="work-pay">Household pay: $0</span>
+          <span id="work-quota">Rush quota: 0 / 2</span>
+          <span id="work-protection">Supplier checks: 0</span>
+          <span id="work-pressure">Costs pushed upstream: 0</span>
+        </div>
+        <div class="screen-actions" id="work-choices">
+          <button class="screen-action" id="work-rush-choice" type="button" onclick="chooseShipmentRoute('rush')">Rush</button>
+          <button class="screen-action" id="work-check-choice" type="button" onclick="chooseShipmentRoute('check')">Hold</button>
+        </div>
+        <div class="screen-actions" id="work-next" hidden>
+          <button class="screen-action" type="button" onclick="showShop()">Go to the shop</button>
+          <button class="screen-action" type="button" onclick="showOvertimePrompt()">Stay for overtime</button>
+        </div>
+      </section>
+    </main>
+    <script src="../js/game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Company - Shop</title>
+    <link rel="icon" type="image/webp" href="../img/suit.png">
+    <link rel="stylesheet" href="../css/style.css?v=9">
+  </head>
+  <body>
+    <main class="story-scene">
+      <img src="../img/outsideBackground.png" class="story-backdrop" alt="">
+      <img src="../img/shopBuilding.webp" class="shop-building old-shop" alt="The older neighborhood shop">
+      <img src="../img/companyShop.png" class="shop-building new-shop" alt="The newer neighborhood shop">
+      <section class="story-panel shop-panel" aria-live="polite">
+        <p class="screen-note">ON THE WAY HOME</p>
+        <h1>Where to buy?</h1>
+        <p>The online deal is cheaper. Buy from the shop here and more of your money stays in the neighborhood.</p>
+        <p class="shop-cash" id="shop-cash">Household cash: $0</p>
+        <div class="screen-actions" id="shop-choices">
+          <button class="screen-action" id="buy-discounted" type="button" onclick="chooseShopOption('discount')">Online deal - $1</button>
+          <button class="screen-action" id="buy-local" type="button" onclick="chooseShopOption('local')">Buy here - $3</button>
+        </div>
+        <p class="work-feedback" id="shop-result" role="status" hidden></p>
+        <div class="work-stats" id="shop-impact" hidden>
+          <span id="shop-remaining"></span>
+          <span id="shop-pressure"></span>
+          <span id="shop-support"></span>
+        </div>
+        <div class="screen-actions" id="shop-next" hidden>
+          <button class="screen-action" type="button" onclick="showOvertimePrompt()">Head home</button>
+        </div>
+      </section>
+    </main>
+    <script src="../js/game.js"></script>
+  </body>
+</html>

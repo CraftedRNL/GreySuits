@@ -1,0 +1,122 @@
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    background-color: #2a2a2a;
+    background-image:
+        radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.6) 100%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+    color: #d7d9db;
+    font-family: "Segoe UI", Arial, sans-serif;
+    display: grid;
+    place-items: center;
+}
+
+.field-scene {
+    position: relative;
+    width: min(501px, calc(100vw - 48px), calc((100svh - 48px) * 501 / 612));
+    aspect-ratio: 501 / 612;
+    overflow: hidden;
+    border: 1px solid #595b51;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    box-sizing: border-box;
+}
+
+.field-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.guy {
+    position: absolute;
+    left: 40%;
+    bottom: 7%;
+    height: 58%;
+    max-width: 45%;
+    max-height: 58%;
+    object-fit: contain;
+    transform: translateX(-50%);
+}
+
+.dialogue {
+    position: absolute;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 16px;
+    z-index: 1;
+    width: min(900px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid #696b5e;
+    background: rgba(18, 19, 17, 0.96);
+    color: #d7d9db;
+    text-align: center;
+    font-size: clamp(1rem, 2.5vw, 1.1rem);
+    line-height: 1.5;
+    box-sizing: border-box;
+}
+
+.dialogue p {
+    margin: 4px 0;
+}
+
+.continue-button,
+.choice {
+    border: 0;
+    padding: 8px;
+    background: transparent;
+    color: #b8c0a8;
+    font: inherit;
+    font-size: 1.05rem;
+    letter-spacing: 0.025em;
+    cursor: pointer;
+    border-bottom: 1px solid transparent;
+}
+
+.continue-button:hover,
+.choice:hover {
+    color: #e5e5e1;
+    border-bottom-color: #b8c0a8;
+}
+
+.choices {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 8px;
+}
+
+.continue-button {
+    margin-top: 12px;
+}
+
+button:focus-visible {
+    outline: 2px solid #d7d9db;
+    outline-offset: 3px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 520px) {
+    .guy {
+        bottom: 5%;
+    }
+
+    .choices {
+        gap: 8px;
+    }
+}
+
+.field-scene {
+    background: #2a2a2a;
+}
