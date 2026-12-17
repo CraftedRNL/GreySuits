@@ -11,17 +11,16 @@
 
     <main class="field-scene">
       <img src="../img/doorBackground.jpg" class="field-backdrop" alt="">
-      <img src="../img/greySuitGuy.png" class="guy" alt="Grey standing in the doorway">
-      <section class="dialogue" aria-label="Conversation with Grey">
+      <img src="../img/greySuitGuy.png" class="guy" alt="">
+      <section class="dialogue" aria-label="Company recruiter">
         <div class="dialogue-text">
-          <p>Name's Grey. I work for the Company.</p>
-          <p>They're hiring at the plant. Pay's steady, if you keep pace.</p>
-          <p>Scan the orders. Keep the line moving. Interested?</p>
+          <p>Grey adjusts his cuffs. "The Company plant is hiring. Pay comes Friday. Quota starts on day one."</p>
+          <p>Behind him, the Company road runs past your field and out toward the factory lights.</p>
         </div>
-        <button class="continue-button" id="continue-button" type="button" onclick="showJobChoices()">Respond</button>
+        <button class="continue-button" id="continue-button" type="button" data-action="job-choices">Respond</button>
         <div class="choices" id="job-choices" hidden>
-          <button class="choice" type="button" onclick="acceptJob()">Take the job</button>
-          <button class="choice" type="button" onclick="declineJob()">Turn it down</button>
+          <button class="choice" type="button" data-action="accept-job">Take the job</button>
+          <button class="choice" type="button" data-action="decline-job">Turn it down</button>
         </div>
       </section>
     </main>

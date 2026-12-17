@@ -12,6 +12,7 @@ const DEFAULT_STATE = {
     fairPayChecks: 0,
     supplierPressure: 0,
     localShopSupport: 0,
+    localShopClosed: false,
     shopChoice: null,
     shiftComplete: false
 };
@@ -20,35 +21,66 @@ const WORK_ORDERS = [
     {
         item: "Cotton shirts",
         supplier: "Garment factory workers",
-        detail: "The brand wants cheap shirts by morning. The factory has promised the deadline; the workers pay for every delay.",
+        detail: "The brand wants cheap shirts by morning. Last week's quota is still chalked on the factory wall.",
         rushLabel: "Rush it - the factory absorbs the delay",
         checkLabel: "Check overtime pay - risk the quota",
-        rushFeedback: "The order ships. Another shift gets added at the factory.",
-        checkFeedback: "You ask the contractor to pay for the extra hours. The order falls behind."
+        rushFeedback: "The order ships. Another shift is added. The foreman leaves the next quota on the wall.",
+        checkFeedback: "You ask the contractor to pay for the extra hours. The order falls behind. A worker leaves a marked-up wage slip."
     },
     {
         item: "Phone chargers",
         supplier: "Component and assembly suppliers",
-        detail: "The charger's price was set by the buyer. Mines, component shops and assembly lines all have to work inside it.",
+        detail: "The buyer sets the price. The supplier's last two bids are crossed out.",
         rushLabel: "Ship at the low bid - pass the cut upstream",
         checkLabel: "Review supplier terms - hold the order",
-        rushFeedback: "Approved at the buyer's price. The cut moves to component suppliers.",
-        checkFeedback: "You hold the order until someone checks what the low bid means for suppliers."
+        rushFeedback: "Approved at the buyer's price. The supplier sends back a lower bid before the ink dries.",
+        checkFeedback: "You hold the order. The buyer's message is brief: another supplier will take it."
     },
     {
         item: "Coffee",
         supplier: "Small coffee growers",
-        detail: "The buyer names a price before the beans cross the border. A small grower can accept it or risk being left with the harvest.",
+        detail: "The buyer sets the price. The grower's ledger shows the same rate as last season.",
         rushLabel: "Take the buyer's price - growers take the risk",
         checkLabel: "Ask for a better farm price - miss the deadline",
-        rushFeedback: "The buyer gets its low-cost coffee. Growers carry the risk at the start of the chain.",
-        checkFeedback: "You ask for a better price at the farm. The shipment waits; the quota doesn't."
+        rushFeedback: "The buyer gets its low-cost coffee. The growers' ledger stays open, unpaid.",
+        checkFeedback: "You ask for a better price at the farm. The shipment waits. The quota doesn't."
     }
 ];
 
 const RUSH_QUOTA = 2;
 const QUOTA_BONUS = 2;
-const SHOP_COSTS = { discount: 1, local: 3 };
+const SHOP_COSTS = { discount: 1, company: 3 };
+
+const ENDINGS = {
+    ceo: {
+        note: "YEAR TWENTY",
+        title: "The executive suite",
+        text: "The family photograph on your desk is from the last harvest you came home for. The field below the office is now Company land.",
+        backdrop: "skyrscraper.jpg",
+        backdropAlt: "An office overlooking city skyscrapers"
+    },
+    grey: {
+        note: "AFTER DECADES",
+        title: "The uniform",
+        text: "The suit hangs ready for tomorrow. The road home is quiet. The factory lights are still on.",
+        backdrop: "openCloset.jpg",
+        backdropAlt: ""
+    },
+    quota: {
+        note: "AFTER THE SHIFT",
+        title: "No harvest",
+        text: "The fence cuts through the rows where your family once worked.",
+        backdrop: "destroyedField.avif",
+        backdropAlt: "A destroyed field after the harvest"
+    },
+    family: {
+        note: "BACK HOME",
+        title: "The field",
+        text: "You turn down the job. For today, the field is still yours.",
+        backdrop: "outsideBackground.png",
+        backdropAlt: ""
+    }
+};
 
 let state = {};
 
@@ -96,13 +128,15 @@ function beginShift() {
     state.fairPayChecks = 0;
     state.supplierPressure = 0;
     state.localShopSupport = 0;
+    state.companyStorePurchases = 0;
+    state.localShopClosed = false;
     state.shopChoice = null;
     state.shiftComplete = false;
     saveState();
 }
 
 function declineJob() {
-    location.href = "ending.html?ending=family";
+    goToEnding("family");
 }
 
 function showOvertimePrompt() {
@@ -113,29 +147,13 @@ function showShop() {
     location.href = "shop.html";
 }
 
-function showCEOEnding() {
-    location.href = "ending.html?ending=ceo";
-}
-
-function showGreySuitEnding() {
-    location.href = "ending.html?ending=grey";
-}
-
-function showFamilyEnding() {
-    location.href = "ending.html?ending=family";
-}
-
-function showDaySummary() {
-    location.href = "summary.html";
+function goToEnding(ending) {
+    location.href = `ending.html?ending=${ending}`;
 }
 
 function setupWork() {
     if (!state.workStarted) {
         beginShift();
-    }
-    if (state.shiftComplete && state.rushOrders < RUSH_QUOTA) {
-        location.href = "ending.html?ending=quota";
-        return;
     }
     renderWork();
 }
@@ -165,10 +183,6 @@ function chooseShipmentRoute(route) {
         state.shiftComplete = true;
         if (state.rushOrders >= RUSH_QUOTA) {
             state.money += QUOTA_BONUS;
-        } else {
-            saveState();
-            location.href = "ending.html?ending=quota";
-            return;
         }
     }
 
@@ -178,6 +192,7 @@ function chooseShipmentRoute(route) {
 
 function renderWork() {
     renderMetrics();
+    document.getElementById("work-description").hidden = false;
 
     if (state.shiftComplete) {
         renderShiftComplete();
@@ -209,11 +224,6 @@ function renderMetrics() {
 }
 
 function renderShiftComplete() {
-    let checks = "supplier checks";
-    if (state.fairPayChecks === 1) {
-        checks = "supplier check";
-    }
-
     let title = "The quota was missed";
     if (state.rushOrders >= RUSH_QUOTA) {
         title = "The quota is met";
@@ -221,8 +231,8 @@ function renderShiftComplete() {
 
     document.getElementById("work-kicker").textContent = "SHIFT COMPLETE";
     document.getElementById("work-title").textContent = title;
-    document.getElementById("work-description").textContent =
-        `Your household earned $${state.money}. You pushed costs upstream on ${state.supplierPressure} orders and made ${state.fairPayChecks} ${checks}. Suppliers absorbed pressure so the buyer could meet its deadline and price.`;
+    document.getElementById("work-description").hidden = true;
+    document.getElementById("work-field-impact").hidden = false;
     document.getElementById("work-package").hidden = true;
     document.getElementById("work-choices").hidden = true;
     document.getElementById("work-next").hidden = false;
@@ -253,8 +263,9 @@ function chooseShopOption(option) {
     state.shopChoice = option;
     if (option === "discount") {
         state.supplierPressure += 1;
-    } else {
-        state.localShopSupport += 1;
+    } else if (option === "company") {
+        state.companyStorePurchases += 1;
+        state.localShopClosed = true;
     }
     saveState();
     renderShop();
@@ -262,16 +273,32 @@ function chooseShopOption(option) {
 
 function renderShop() {
     document.getElementById("shop-cash").textContent = `Household cash: $${state.money}`;
+    const shopScene = document.getElementById("shop-scene");
+    const backdrop = document.getElementById("shop-backdrop");
+    if (state.workStarted) {
+        backdrop.src = "../img/destroyedField.avif";
+        backdrop.alt = "The family field after the factory shift";
+    }
 
     const choices = document.getElementById("shop-choices");
     const result = document.getElementById("shop-result");
     const impact = document.getElementById("shop-impact");
     const next = document.getElementById("shop-next");
     const discountButton = document.getElementById("buy-discounted");
-    const localButton = document.getElementById("buy-local");
+    const companyButton = document.getElementById("buy-company");
+    const oldShop = document.getElementById("old-shop-building");
+    const companyShop = document.getElementById("company-shop-building");
+
+    if (oldShop) {
+        oldShop.hidden = state.localShopClosed;
+    }
+    if (companyShop && shopScene) {
+        companyShop.classList.toggle("company-shop-focus", state.localShopClosed);
+        shopScene.classList.toggle("company-shop-selected", state.localShopClosed);
+    }
 
     discountButton.disabled = state.money < SHOP_COSTS.discount;
-    localButton.disabled = state.money < SHOP_COSTS.local;
+    companyButton.disabled = state.money < SHOP_COSTS.company;
 
     if (!state.shopChoice) {
         choices.hidden = false;
@@ -287,14 +314,68 @@ function renderShop() {
     next.hidden = false;
 
     if (state.shopChoice === "discount") {
-        result.textContent = "The online deal left $2 in your pocket. Its low price adds another cost upstream.";
+        result.textContent = "The online deal saves $2. Its low price shifts the cost upstream.";
     } else {
-        result.textContent = "You spent $2 more here. The neighborhood shop kept the sale.";
+        result.textContent = "The Company keeps the sale.";
     }
 
     document.getElementById("shop-remaining").textContent = `Cash at home: $${state.money}`;
     document.getElementById("shop-pressure").textContent = `Supplier pressure: ${state.supplierPressure}`;
-    document.getElementById("shop-support").textContent = `Local shop purchases: ${state.localShopSupport}`;
+    document.getElementById("shop-company-purchases").textContent = `Company shop purchases: ${state.companyStorePurchases}`;
+}
+
+function setupEnding() {
+    const scene = document.getElementById("ending-scene");
+    if (!scene) {
+        return;
+    }
+
+    const ending = new URLSearchParams(window.location.search).get("ending");
+    const endingType = ENDINGS[ending] ? ending : "family";
+    const selected = ENDINGS[endingType];
+
+    scene.dataset.ending = endingType;
+
+    const backdrop = document.getElementById("ending-backdrop");
+    const family = document.getElementById("ending-family");
+    const suit = document.getElementById("ending-suit");
+    const alone = document.getElementById("ending-alone");
+    const impact = document.getElementById("ending-impact");
+    const companyShop = document.getElementById("ending-company-shop");
+    const boughtCompanyShop = state.shopChoice === "company";
+
+    companyShop.hidden = true;
+    backdrop.hidden = false;
+    backdrop.src = `../img/${selected.backdrop}`;
+    backdrop.alt = selected.backdropAlt;
+
+    if (endingType === "family") {
+        family.src = "../img/family.webp";
+        family.hidden = false;
+    }
+
+    if (endingType === "ceo" || endingType === "grey") {
+        impact.src = "../img/destroyedField.avif";
+        impact.hidden = false;
+        companyShop.src = "../img/companyShop.png";
+        companyShop.hidden = !boughtCompanyShop;
+    }
+
+    if (endingType === "grey") {
+        suit.src = "../img/suit.png";
+        suit.hidden = false;
+    }
+
+    if (endingType === "quota") {
+        alone.src = "../img/alone.webp";
+        alone.hidden = false;
+    }
+
+    document.getElementById("ending-note").textContent = selected.note;
+    document.getElementById("ending-title").textContent = selected.title;
+    const endingText = document.getElementById("ending-text");
+    endingText.textContent = selected.text;
+    endingText.hidden = !selected.text;
 }
 
 function returnToMenu() {
@@ -308,3 +389,29 @@ if (document.getElementById("work-minigame")) {
 if (document.getElementById("shop-choices")) {
     setupShop();
 }
+setupEnding();
+
+const actions = {
+    "start-game": startGame,
+    "exit-game": exitGame,
+    "door": showDoorScene,
+    "job-choices": showJobChoices,
+    "accept-job": acceptJob,
+    "decline-job": declineJob,
+    "shop": showShop,
+    "overtime": showOvertimePrompt,
+    "ceo-ending": () => goToEnding("ceo"),
+    "grey-ending": () => goToEnding("grey"),
+    "return-menu": returnToMenu,
+    "shipment": (button) => chooseShipmentRoute(button.dataset.route),
+    "shop-option": (button) => chooseShopOption(button.dataset.option)
+};
+
+document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-action]");
+    if (!button) {
+        return;
+    }
+
+    actions[button.dataset.action]?.(button);
+});

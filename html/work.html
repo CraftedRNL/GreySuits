@@ -10,10 +10,11 @@
   <body>
     <main class="story-scene">
       <img src="../img/factoryInside.jpeg" class="story-backdrop" alt="Inside the Company's factory">
+      <img src="../img/destroyedField.avif" id="work-field-impact" class="work-field-impact" alt="The family field after the shift" hidden>
       <section class="story-panel work-panel" id="work-minigame" aria-live="polite">
         <p class="screen-note" id="work-kicker">PACKAGE 1 OF 3</p>
         <h1 id="work-title">Scan the shipment</h1>
-        <p id="work-description">Two rushes earn a quota bonus. Every order you hold puts the deadline at risk.</p>
+        <p id="work-description">Rush two orders for a bonus. Holding them risks the quota.</p>
         <div class="work-package" id="work-package">
           <strong id="work-item"></strong>
           <span id="work-supplier"></span>
@@ -27,12 +28,12 @@
           <span id="work-pressure">Costs pushed upstream: 0</span>
         </div>
         <div class="screen-actions" id="work-choices">
-          <button class="screen-action" id="work-rush-choice" type="button" onclick="chooseShipmentRoute('rush')">Rush</button>
-          <button class="screen-action" id="work-check-choice" type="button" onclick="chooseShipmentRoute('check')">Hold</button>
+          <button class="screen-action" id="work-rush-choice" type="button" data-action="shipment" data-route="rush">Rush</button>
+          <button class="screen-action" id="work-check-choice" type="button" data-action="shipment" data-route="check">Hold</button>
         </div>
         <div class="screen-actions" id="work-next" hidden>
-          <button class="screen-action" type="button" onclick="showShop()">Go to the shop</button>
-          <button class="screen-action" type="button" onclick="showOvertimePrompt()">Stay for overtime</button>
+          <button class="screen-action" type="button" data-action="shop">Go to the shop</button>
+          <button class="screen-action" type="button" data-action="overtime">Stay for overtime</button>
         </div>
       </section>
     </main>
